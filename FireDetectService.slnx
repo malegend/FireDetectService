@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="./FireDetector/FireDetector.csproj" />
+  <Project Path="./FireDetectService/FireDetectService.csproj" />
+</Solution>
