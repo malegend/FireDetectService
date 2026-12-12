@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<!--<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>-->
+		<PublishSingleFile>true</PublishSingleFile>
+		<!-- 不要设 IncludeNativeLibrariesForSelfExtract，让原生库留在外面 -->
+		<SelfContained>false</SelfContained>
+		<TrimMode>partial</TrimMode>
+	</PropertyGroup>
+	<!-- 强制在发布后将 ONNX Runtime 原生 DLL 复制到输出目录，绕过单文件打包工具的错误排除 -->
+	<Target Name="CopyOnnxGpuNativeLibs" AfterTargets="Publish">
+		<PropertyGroup>
+			<!-- 动态获取 NuGet 缓存根目录。如果 MSBuild 没给，就基于当前用户目录生成，彻底告别硬编码 -->
+			<_NuGetRoot Condition="'$(NuGetPackageRoot)' != ''">$(NuGetPackageRoot)</_NuGetRoot>
+			<_NuGetRoot Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages\</_NuGetRoot>
+
+			<!-- 动态获取 RID：如果没有指定，默认 win-x64 -->
+			<_TargetRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_TargetRid>
+			<_TargetRid Condition="'$(RuntimeIdentifier)' == ''">win-x64</_TargetRid>
+		</PropertyGroup>
+
+		<ItemGroup>
+			<!-- 匹配该包下的所有版本，以及对应的 RID 目录 -->
+			<_OnnxNativeFiles Include="$(_NuGetRoot)microsoft.ml.onnxruntime.gpu.windows\*\runtimes\$(_TargetRid)\native\onnxruntime.dll" />
+			<_OnnxNativeFiles Include="$(_NuGetRoot)microsoft.ml.onnxruntime.gpu.windows\*\runtimes\$(_TargetRid)\native\onnxruntime_providers_shared.dll" />
+			<_OnnxNativeFiles Include="$(_NuGetRoot)microsoft.ml.onnxruntime.gpu.windows\*\runtimes\$(_TargetRid)\native\onnxruntime_providers_cuda.dll" />
+			<_OnnxNativeFiles Include="$(_NuGetRoot)microsoft.ml.onnxruntime.gpu.windows\*\runtimes\$(_TargetRid)\native\onnxruntime_providers_tensorrt.dll" />
+		</ItemGroup>
+
+		<!-- 执行复制 -->
+		<Copy SourceFiles="@(_OnnxNativeFiles)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+	</Target>
+	<ItemGroup>
+		<TrimmerRootAssembly Include="FireDetector" />
+		<TrimmerRootAssembly Include="YoloDotNet" />
+		<TrimmerRootAssembly Include="YoloDotNet.ExecutionProvider.Cpu" />
+		<TrimmerRootAssembly Include="YoloDotNet.ExecutionProvider.Cuda" />
+		<TrimmerRootAssembly Include="Microsoft.ML.OnnxRuntime" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\FireDetector\FireDetector.csproj">
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+			<!-- 确保该 DLL 被复制到发布目录 -->
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</ProjectReference>
+	</ItemGroup>
+
+</Project>

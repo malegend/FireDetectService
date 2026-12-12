@@ -1,0 +1,733 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>烟火检测</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            max-width: 800px;
+            width: 100%;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -12px rgba(0, 20, 40, 0.25);
+            padding: 28px 28px 32px;
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: #0b1e33;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subhead {
+            color: #48647c;
+            margin-bottom: 24px;
+            font-size: 0.98rem;
+            border-left: 4px solid #f97316;
+            padding-left: 14px;
+            background: #fff7ed;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.4;
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .file-label {
+            font-weight: 500;
+            color: #1e3a5f;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+            .file-label i {
+                font-style: normal;
+                background: #eef2f6;
+                padding: 2px 8px;
+                border-radius: 20px;
+                font-size: 0.75rem;
+                color: #2c577c;
+            }
+
+        input[type="file"] {
+            border: 2px dashed #cbd5e1;
+            border-radius: 20px;
+            padding: 16px 18px;
+            background: #fafdff;
+            cursor: pointer;
+            transition: 0.15s;
+            width: 100%;
+            font-size: 0.9rem;
+            color: #1e3a5f;
+        }
+
+            input[type="file"]:hover {
+                border-color: #f97316;
+                background: #fffaf5;
+            }
+
+        .base64-box {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 14px 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+            .base64-box textarea {
+                width: 100%;
+                border: none;
+                background: transparent;
+                resize: vertical;
+                font-family: 'SF Mono', 'Fira Code', monospace;
+                font-size: 0.8rem;
+                line-height: 1.5;
+                padding: 8px 0;
+                color: #0b1e33;
+                outline: none;
+                border-bottom: 1px solid #e2e8f0;
+                transition: 0.15s;
+            }
+
+                .base64-box textarea:focus {
+                    border-bottom-color: #f97316;
+                }
+
+                .base64-box textarea::placeholder {
+                    color: #9aaec2;
+                    font-size: 0.8rem;
+                }
+
+        .preview-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 6px;
+        }
+
+        .preview-card {
+            flex: 1 1 180px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: 0.1s;
+            min-width: 150px;
+        }
+
+            .preview-card .label {
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                color: #4b6584;
+                font-weight: 600;
+                margin-bottom: 8px;
+            }
+
+            .preview-card img {
+                max-width: 100%;
+                max-height: 140px;
+                border-radius: 14px;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+                object-fit: contain;
+                background: #ffffff;
+            }
+
+        .empty-preview {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9aaec2;
+            font-size: 0.8rem;
+            background: #ffffffd0;
+            border-radius: 14px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 14px;
+            margin: 20px 0 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 40px;
+            padding: 12px 28px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .btn-primary {
+            background: #f97316;
+            color: white;
+            box-shadow: 0 10px 18px -8px #f9731680;
+            flex: 1;
+        }
+
+            .btn-primary:hover {
+                background: #ea580c;
+                transform: scale(1.01);
+            }
+
+            .btn-primary:disabled {
+                background: #fcd9b6;
+                box-shadow: none;
+                cursor: not-allowed;
+                transform: none;
+                color: #a16a3a;
+            }
+
+        .btn-outline {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #1e3a5f;
+        }
+
+            .btn-outline:hover {
+                background: #f8fafc;
+                border-color: #f97316;
+            }
+
+        .btn-paste {
+            background: #eef2f6;
+            color: #1e3a5f;
+            border: 1px solid #cbd5e1;
+        }
+
+            .btn-paste:hover {
+                background: #e2e8f0;
+                border-color: #f97316;
+            }
+
+        .status {
+            font-size: 0.9rem;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #eef2f6;
+            color: #1e3a5f;
+        }
+
+            .status.error {
+                background: #fee2e2;
+                color: #b91c1c;
+            }
+
+            .status.success {
+                background: #e0f2e8;
+                color: #166534;
+            }
+
+        .result-section {
+            margin-top: 20px;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-image-box {
+            background: #f1f5f9;
+            border-radius: 24px;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 160px;
+            border: 1px solid #e2e8f0;
+        }
+
+            .result-image-box img {
+                max-width: 100%;
+                max-height: 300px;
+                border-radius: 18px;
+                box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.15);
+            }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔥 烟火检测</h1>
+        <div class="subhead">
+            ⚡ 上传、粘贴或直接粘贴图片 · 点击检测，服务器返回检测结果
+        </div>
+
+        <!-- 上传区 -->
+        <div class="upload-area">
+            <div>
+                <div class="file-label"><span>📁 图片文件</span> <i>与base64/粘贴二选一</i></div>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+
+            <div class="base64-box">
+                <div class="file-label" style="margin-bottom: 2px;"><span>📋 Base64字符串</span> <i>优先使用，若填写则忽略文件/粘贴</i></div>
+                <textarea id="base64Input" rows="2" placeholder="粘贴 base64 字符串，例如 data:image/png;base64,/9j/4AAQ... 或纯base64"></textarea>
+            </div>
+
+            <!-- 粘贴提示 -->
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-paste" id="pasteBtn" type="button">
+                    📋 从剪贴板粘贴图片
+                </button>
+                <span style="font-size:0.8rem;color:#6c7e94;">
+                    或直接在此页面按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴图片
+                </span>
+            </div>
+
+            <!-- 预览缩略图 -->
+            <div class="preview-row">
+                <div class="preview-card">
+                    <div class="label">输入预览</div>
+                    <div id="previewContainer">
+                        <div class="empty-preview">等待图片</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" id="detectBtn" disabled>
+                <span>🔍 检测图片</span>
+            </button>
+            <button class="btn btn-outline" id="clearBtn">清空</button>
+        </div>
+
+        <!-- 状态/错误信息 -->
+        <div id="statusMessage" class="status hidden"></div>
+
+        <!-- 结果展示区 -->
+        <div class="result-section hidden" id="resultSection">
+            <div class="result-label"><span>✅ 检测结果</span></div>
+            <div class="result-image-box">
+                <img id="resultImage" src="#" alt="检测后的图片" style="display: none;">
+                <div id="resultPlaceholder" style="color:#6c7e94; font-size:0.9rem;">检测图片将显示在这里</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+            (function() {
+                // ---------- DOM ----------
+                const fileInput = document.getElementById('fileInput');
+                const base64Input = document.getElementById('base64Input');
+                const previewContainer = document.getElementById('previewContainer');
+                const detectBtn = document.getElementById('detectBtn');
+                const clearBtn = document.getElementById('clearBtn');
+                const pasteBtn = document.getElementById('pasteBtn');
+                const statusMessage = document.getElementById('statusMessage');
+                const resultSection = document.getElementById('resultSection');
+                const resultImage = document.getElementById('resultImage');
+                const resultPlaceholder = document.getElementById('resultPlaceholder');
+
+                // 状态
+                let currentFile = null;
+                let currentPreviewDataUrl = '';
+                let pastedDataUrl = '';           // 专门存粘贴的图片 dataURL
+                let currentPreviewSource = 'none'; // 'base64' | 'file' | 'paste' | 'none'
+
+                const API_URL = '/api/detect/fireimg';
+
+                // ---------- 工具 ----------
+                function showStatus(text, type = 'info') {
+                    statusMessage.className = 'status ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+                    statusMessage.innerText = text;
+                    statusMessage.classList.remove('hidden');
+                }
+                function hideStatus() { statusMessage.classList.add('hidden'); }
+                function clearResult() {
+                    resultImage.src = '#';
+                    resultImage.style.display = 'none';
+                    resultPlaceholder.style.display = 'block';
+                    resultSection.classList.add('hidden');
+                }
+
+                function resetAll() {
+                    fileInput.value = '';
+                    base64Input.value = '';
+                    currentFile = null;
+                    currentPreviewDataUrl = '';
+                    pastedDataUrl = '';
+                    currentPreviewSource = 'none';
+                    previewContainer.innerHTML = '<div class="empty-preview">等待图片</div>';
+                    detectBtn.disabled = true;
+                    clearResult();
+                    hideStatus();
+                    if (window._lastObjectUrl) { URL.revokeObjectURL(window._lastObjectUrl); window._lastObjectUrl = null; }
+                }
+
+                // 重新计算“有效数据源”，并更新预览、按钮
+                function refreshState() {
+                    const rawBase64 = base64Input.value.trim();
+                    let previewUrl = '';
+                    let source = 'none';
+
+                    // 优先级：base64 > 粘贴 > 文件
+                    if (rawBase64) {
+                        // 规范化预览URL
+                        if (rawBase64.startsWith('data:image')) previewUrl = rawBase64;
+                        else previewUrl = `data:image/png;base64,${rawBase64}`;
+                        source = 'base64';
+                    } else if (pastedDataUrl) {
+                        previewUrl = pastedDataUrl;
+                        source = 'paste';
+                    } else if (currentFile && currentPreviewDataUrl) {
+                        previewUrl = currentPreviewDataUrl;
+                        source = 'file';
+                    }
+
+                    currentPreviewSource = source;
+
+                    // 更新预览
+                    if (source !== 'none' && previewUrl) {
+                        previewContainer.innerHTML = '';
+                        const img = document.createElement('img');
+                        img.src = previewUrl;
+                        img.style.maxWidth = '100%';
+                        img.style.maxHeight = '140px';
+                        img.style.borderRadius = '14px';
+                        img.style.boxShadow = '0 4px 10px rgba(0,0,0,0.05)';
+                        previewContainer.appendChild(img);
+                        detectBtn.disabled = false;
+                    } else {
+                        previewContainer.innerHTML = '<div class="empty-preview">等待图片</div>';
+                        detectBtn.disabled = true;
+                    }
+
+                    clearResult();
+                    hideStatus();
+                }
+
+                // 从 File 对象生成 dataURL（异步）
+                function fileToDataURL(file) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = e => resolve(e.target.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                // 处理粘贴得到的图片 Blob，更新预览区
+                async function handlePastedImage(blob) {
+                    if (!blob || !blob.type.startsWith('image/')) {
+                        showStatus('粘贴的内容不是图片', 'error');
+                        return;
+                    }
+                    try {
+                        const dataUrl = await fileToDataURL(blob);
+                        pastedDataUrl = dataUrl;
+                        // 如果 base64 输入框有内容，不覆盖预览优先级（base64 优先），但会存起来
+                        // 如果 base64 为空，则粘贴的图片会作为预览源
+                        refreshState();
+                        showStatus('已从剪贴板粘贴图片', 'success');
+                        setTimeout(hideStatus, 1500);
+                    } catch (err) {
+                        showStatus('读取粘贴图片失败: ' + err.message, 'error');
+                    }
+                }
+
+                // ---------- 事件 ----------
+                fileInput.addEventListener('change', async function(e) {
+                    const file = e.target.files[0];
+                    if (!file) {
+                        currentFile = null;
+                        currentPreviewDataUrl = '';
+                        refreshState();
+                        return;
+                    }
+                    if (!file.type.startsWith('image/')) {
+                        showStatus('请选择图片文件', 'error');
+                        fileInput.value = '';
+                        currentFile = null;
+                        currentPreviewDataUrl = '';
+                        refreshState();
+                        return;
+                    }
+                    currentFile = file;
+                    try {
+                        currentPreviewDataUrl = await fileToDataURL(file);
+                    } catch {
+                        currentPreviewDataUrl = '';
+                    }
+                    // 文件选择后清除粘贴缓存？可以不清理，但逻辑上“优先级：base64 > 粘贴 > 文件”，
+                    // 所以用户重新选择文件时，如果曾经粘贴过图片，粘贴的图片仍会优先，这可能会让用户困惑。
+                    // 为了符合直觉，选择文件时清空“粘贴缓存”，让文件成为可选优先项（但仍低于 base64）。
+                    pastedDataUrl = '';
+                    refreshState();
+                });
+
+                base64Input.addEventListener('input', function() {
+                    refreshState();
+                });
+
+                // 主动读取剪贴板图片（需要用户授权，且需 HTTPS / localhost）
+                pasteBtn.addEventListener('click', async function() {
+                    // 先检查浏览器是否支持
+                    if (!navigator.clipboard || !navigator.clipboard.read) {
+                        showStatus('当前浏览器不支持主动读取剪贴板，请使用 Ctrl+V 粘贴图片', 'error');
+                        return;
+                    }
+                    try {
+                        // 某些浏览器要求先获得权限
+                        const items = await navigator.clipboard.read();
+                        let found = false;
+                        for (const item of items) {
+                            for (const type of item.types) {
+                                if (type.startsWith('image/')) {
+                                    const blob = await item.getType(type);
+                                    await handlePastedImage(blob);
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            if (found) break;
+                        }
+                        if (!found) {
+                            showStatus('剪贴板中没有图片', 'error');
+                        }
+                    } catch (err) {
+                        // 常见错误：用户拒绝授权、非安全上下文等
+                        if (err.name === 'NotAllowedError') {
+                            showStatus('无法读取剪贴板，请允许剪贴板权限或直接按 Ctrl+V 粘贴图片', 'error');
+                        } else {
+                            showStatus('读取剪贴板失败: ' + err.message, 'error');
+                        }
+                    }
+                });
+
+                // 监听页面粘贴事件：支持图片粘贴到任意位置
+                document.addEventListener('paste', function(e) {
+                    // 如果焦点在 textarea 里，并且用户粘贴的是纯文本base64，我们让 textarea 处理，
+                    // 这里只处理剪贴板中带图片文件的情况。
+                    const items = e.clipboardData && e.clipboardData.items;
+                    if (!items) return;
+
+                    // 优先处理图片文件
+                    for (let i = 0; i < items.length; i++) {
+                        const item = items[i];
+                        if (item.type.startsWith('image/')) {
+                            e.preventDefault(); // 阻止图片被插入到 textarea 等
+                            const blob = item.getAsFile();
+                            if (blob) {
+                                handlePastedImage(blob);
+                            }
+                            return;
+                        }
+                    }
+
+                    // 如果粘贴的是文本，且焦点不在 textarea 里，并且内容看起来像 base64 图片，我们也可以处理
+                    // 但为了避免干扰用户复制文本，只在焦点不在输入框且文本看起来是 dataURL/base64 时处理
+                    const active = document.activeElement;
+                    const isInputFocused = active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT');
+                    if (isInputFocused) return;
+
+                    const text = e.clipboardData.getData('text/plain');
+                    if (text && text.trim()) {
+                        const trimmed = text.trim();
+                        // 简单判断：以 data:image 开头，或者很长（可能是纯base64）
+                        if (trimmed.startsWith('data:image') || (trimmed.length > 200 && /^[A-Za-z0-9+/=]+$/.test(trimmed.replace(/\s/g, '')))) {
+                            e.preventDefault();
+                            base64Input.value = trimmed;
+                            // 清空粘贴图片缓存？保留也可以，但 base64 优先级更高，所以影响不大。
+                            refreshState();
+                            showStatus('已从剪贴板粘贴 Base64 数据', 'success');
+                            setTimeout(hideStatus, 1500);
+                        }
+                    }
+                });
+
+                // 检测按钮
+                detectBtn.addEventListener('click', async function() {
+                    const rawBase64 = base64Input.value.trim();
+                    let sourceType = 'none';
+                    let payloadBase64 = '';
+                    let formFile = null;
+
+                    if (rawBase64) {
+                        sourceType = 'base64';
+                        payloadBase64 = rawBase64;
+                    } else if (pastedDataUrl) {
+                        sourceType = 'paste';
+                        // pastedDataUrl 是 data:image/...;base64,xxx
+                        // 对于接口，可以直接传 base64 字符串（可能带 data:image 前缀），也可以转为 Blob 作为 file 上传。
+                        // 为了符合原接口“优先base64”，我们提取出纯base64部分，或直接传完整 dataURL。
+                        // 这里直接传完整 dataURL，后端如能处理可兼容；如果后端只接受纯 base64，也可以提取。
+                        // 为了稳妥，可以取逗号后面的部分，但如果后端需要 dataURL 就原样。
+                        // 接口参数是 string? base64，通常期望纯base64。我们提取逗号后的纯base64部分。
+                        const commaIdx = pastedDataUrl.indexOf(',');
+                        if (commaIdx > -1) {
+                            payloadBase64 = pastedDataUrl.substring(commaIdx + 1);
+                        } else {
+                            payloadBase64 = pastedDataUrl; // 不太可能
+                        }
+                    } else if (currentFile) {
+                        sourceType = 'file';
+                        formFile = currentFile;
+                    } else {
+                        showStatus('请先选择、粘贴图片或填写 base64', 'error');
+                        return;
+                    }
+
+                    detectBtn.disabled = true;
+                    const originalBtnHtml = detectBtn.innerHTML;
+                    detectBtn.innerHTML = '<span class="spinner"></span> 检测中...';
+                    hideStatus();
+                    clearResult();
+
+                    const formData = new FormData();
+                    if (sourceType === 'base64' || sourceType === 'paste') {
+                        formData.append('base64', payloadBase64);
+                    } else if (sourceType === 'file' && formFile) {
+                        formData.append('file', formFile);
+                    }
+
+                    try {
+                        const response = await fetch(API_URL, { method: 'POST', body: formData });
+
+                        if (!response.ok) {
+                            let errorMsg = `HTTP ${response.status} ${response.statusText}`;
+                            try { const errText = await response.text(); if (errText) errorMsg += ` - ${errText.substring(0, 200)}`; } catch (e) {}
+                            throw new Error(errorMsg);
+                        }
+
+                        const contentType = response.headers.get('Content-Type') || '';
+
+                        if (contentType.startsWith('image/')) {
+                            const blob = await response.blob();
+                            const objectUrl = URL.createObjectURL(blob);
+                            resultImage.src = objectUrl;
+                            resultImage.style.display = 'block';
+                            resultPlaceholder.style.display = 'none';
+                            resultSection.classList.remove('hidden');
+                            showStatus('检测成功！', 'success');
+                            if (window._lastObjectUrl) URL.revokeObjectURL(window._lastObjectUrl);
+                            window._lastObjectUrl = objectUrl;
+                        } else if (contentType.includes('application/json')) {
+                            const json = await response.json();
+                            let base64Result = json.base64 || json.imageBase64 || json.data || json.image || '';
+                            if (!base64Result && typeof json === 'string') base64Result = json;
+                            if (base64Result) {
+                                let resultUrl = base64Result;
+                                if (!resultUrl.startsWith('data:image')) resultUrl = `data:image/png;base64,${base64Result}`;
+                                resultImage.src = resultUrl;
+                                resultImage.style.display = 'block';
+                                resultPlaceholder.style.display = 'none';
+                                resultSection.classList.remove('hidden');
+                                showStatus('检测成功！', 'success');
+                            } else {
+                                throw new Error('JSON响应中未找到图片数据');
+                            }
+                        } else {
+                            const text = await response.text();
+                            if (text.startsWith('data:image') || text.length > 100) {
+                                let resultUrl = text;
+                                if (!resultUrl.startsWith('data:image')) resultUrl = `data:image/png;base64,${resultUrl}`;
+                                resultImage.src = resultUrl;
+                                resultImage.style.display = 'block';
+                                resultPlaceholder.style.display = 'none';
+                                resultSection.classList.remove('hidden');
+                                showStatus('检测成功！', 'success');
+                            } else {
+                                throw new Error('无法识别的响应格式');
+                            }
+                        }
+                    } catch (error) {
+                        console.error('检测请求失败:', error);
+                        showStatus(`检测失败: ${error.message}`, 'error');
+                        clearResult();
+                    } finally {
+                        detectBtn.disabled = false;
+                        detectBtn.innerHTML = originalBtnHtml;
+                        // 根据当前数据源重新判断按钮可用性
+                        const hasData = base64Input.value.trim() || pastedDataUrl || currentFile;
+                        if (!hasData) detectBtn.disabled = true;
+                    }
+                });
+
+                clearBtn.addEventListener('click', function() {
+                    resetAll();
+                });
+
+                window.addEventListener('beforeunload', function() {
+                    if (window._lastObjectUrl) URL.revokeObjectURL(window._lastObjectUrl);
+                });
+
+                // 初始化
+                (function init() {
+                    detectBtn.disabled = true;
+                    hideStatus();
+                    clearResult();
+                })();
+            })();
+    </script>
+</body>
+</html>
